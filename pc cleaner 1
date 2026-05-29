@@ -1,0 +1,56 @@
+# ================================================
+# FULL CLEANUP SCRIPT - Anti Cheat Hunter Edition
+# Run as Administrator!
+# ================================================
+
+Write-Host "Starting aggressive cleanup..." -ForegroundColor Yellow
+
+# 1. Clear RunMRU (the one in your screenshot)
+Write-Host "Cleaning RunMRU..." -ForegroundColor Green
+Remove-Item "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU" -Recurse -Force -ErrorAction SilentlyContinue
+
+# 2. Clear Prefetch
+Write-Host "Cleaning Prefetch..." -ForegroundColor Green
+Remove-Item "C:\Windows\Prefetch\*" -Force -ErrorAction SilentlyContinue
+
+# 3. Clear Recent Files & LNKs
+Write-Host "Cleaning Recent Files..." -ForegroundColor Green
+Remove-Item "$env:APPDATA\Microsoft\Windows\Recent\*" -Force -Recurse -ErrorAction SilentlyContinue
+Remove-Item "$env:USERPROFILE\AppData\Roaming\Microsoft\Windows\Recent\*" -Force -Recurse -ErrorAction SilentlyContinue
+
+# 4. Clear TEMP folders
+Write-Host "Cleaning Temp folders..." -ForegroundColor Green
+Remove-Item "$env:TEMP\*" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item "$env:LOCALAPPDATA\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item "C:\Windows\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
+
+# 5. Clear DNS Cache
+Write-Host "Flushing DNS..." -ForegroundColor Green
+ipconfig /flushdns | Out-Null
+
+# 6. Clear PowerShell History
+Write-Host "Clearing PowerShell History..." -ForegroundColor Green
+Remove-Item "$env:APPDATA\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt" -Force -ErrorAction SilentlyContinue
+
+# 7. Clear BAM (partial - most recent entries)
+Write-Host "Cleaning recent BAM traces..." -ForegroundColor Green
+$bamPath = "HKLM:\SYSTEM\CurrentControlSet\Services\bam\State\UserSettings\$((Get-LocalUser).SID)"
+if (Test-Path $bamPath) {
+    Remove-ItemProperty -Path $bamPath -Name "*" -ErrorAction SilentlyContinue
+}
+
+# 8. Empty Recycle Bin
+Write-Host "Emptying Recycle Bin..." -ForegroundColor Green
+Clear-RecycleBin -Force -ErrorAction SilentlyContinue
+
+# 9. Optional: Clear Windows Defender Scan History (if you opened it)
+Remove-Item "HKCU:\Software\Microsoft\Windows Defender" -Recurse -Force -ErrorAction SilentlyContinue
+
+Write-Host ""
+Write-Host "══════════════════════════════════════" -ForegroundColor Cyan
+Write-Host "Cleanup Finished!" -ForegroundColor Green
+Write-Host "Most traces that the cheat detector looks for have been wiped." -ForegroundColor Green
+Write-Host "══════════════════════════════════════" -ForegroundColor Cyan
+Write-Host "Recommendation: Restart your PC now." -ForegroundColor Yellow
+
+Pause
